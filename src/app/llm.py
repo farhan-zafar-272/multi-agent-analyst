@@ -17,7 +17,7 @@ def ask_llm(
     prompt: str,
     system: str = "You are a helpful assistant.",
     temperature: float = 0.2,
-    max_tokens: int = 1000,
+    max_completion_tokens: int = 3000,
 ) -> str:
     """Send one question to the LLM and return its text answer."""
     if not (settings.llm_api_key and settings.llm_base_url and settings.llm_model):
@@ -31,8 +31,10 @@ def ask_llm(
             {"role": "user", "content": prompt},
         ],
         "temperature": temperature,
-        "max_tokens": max_tokens,
+        "max_completion_tokens": max_completion_tokens,
     }
+    if settings.llm_reasoning_effort:
+        payload["reasoning_effort"] = settings.llm_reasoning_effort
     headers = {"Authorization": f"Bearer {settings.llm_api_key}"}
 
     try:
@@ -55,6 +57,6 @@ def ask_llm(
         raise LLMError(
             f"The model returned an empty answer "
             f"(finish_reason={choice.get('finish_reason')}). "
-            "Try a larger max_tokens."
+            "Try a larger max_completion_tokens."
         )
     return answer

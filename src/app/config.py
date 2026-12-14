@@ -15,6 +15,6 @@ class Settings(BaseSettings):
     llm_api_key: str | None = None
     llm_base_url: str | None = None
     llm_model: str | None = None
-
+    llm_reasoning_effort: Literal["low", "medium", "high"] | None = "low"
 
 settings = Settings()
