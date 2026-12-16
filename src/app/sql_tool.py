@@ -1,6 +1,7 @@
 """Run read-only SQL queries against a SQLite database."""
 
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 
@@ -18,6 +19,5 @@ def run_sql(query: str, db_path: str | Path) -> list[tuple]:
         raise ValueError("Only a single SELECT statement is allowed")
 
     uri = f"file:{Path(db_path).as_posix()}?mode=ro"
-    with sqlite3.connect(uri, uri=True) as connection:
-        cursor = connection.execute(query)
-        return cursor.fetchall()
+    with closing(sqlite3.connect(uri, uri=True)) as connection:
+        return connection.execute(query).fetchall()
